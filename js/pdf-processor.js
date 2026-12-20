@@ -436,7 +436,7 @@ async function ensureUniqueUsernames(students) {
     if (newClassRows.length) {
         const { error: cpErr } = await window._supabase.from('class_passwords').upsert(newClassRows, { onConflict: 'school_code,grade,section' });
         if (cpErr) console.error('Error creando contraseñas de clase:', cpErr);
-        else window.showToast(`<i class="fas fa-key"></i> ${newClassRows.length} contraseña(s) de clase generadas. Revisalas en "Contraseñas de Clase".`, 'info');
+        else window.showToast(`<i class="fas fa-key"></i> ${newClassRows.length} contraseña(s) de clase generadas. Revísalas en "Contraseñas de Clase".`, 'info');
     }
 
     return students.map((student, index) => {
