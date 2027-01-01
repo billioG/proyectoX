@@ -431,3 +431,14 @@
   background-size: 40px 70px;
   background-position: 0 0, 0 0, 20px 35px, 20px 35px;
 }
+
+/* Visor de cursos: ancho casi completo + lista de recursos plegable */
+#course-player-modal .cp-shell { max-width: min(98vw, 2200px); }
+#course-player-modal #course-player-viewer { padding-left: clamp(1rem, 2.5vw, 3rem); padding-right: clamp(1rem, 2.5vw, 3rem); }
+#course-player-modal .cp-side { transition: width .2s ease; }
+#course-player-modal.cp-side-hidden .cp-side { display: none; }
+@media (min-width: 768px) {
+  #course-player-modal .cp-shell { height: 95vh; }
+  #course-player-modal .cp-side { width: clamp(16rem, 22vw, 24rem); }
+  #course-player-modal #scorm-frame, #course-player-modal #html5-frame { height: max(60vh, calc(95vh - 17rem)); }
+}

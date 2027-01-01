@@ -2367,20 +2367,29 @@ window.openCoursePlayer = function openCoursePlayer(courseId) {
   const modal = document.createElement('div');
   modal.id = 'course-player-modal';
   modal.className = 'fixed inset-0 z-[200] flex items-center justify-center p-2 md:p-6 bg-slate-950/90 backdrop-blur-md animate-fadeIn';
+  // El visor usa casi todo el ancho de la pantalla (antes topaba en 72rem y
+  // dejaba franjas vacías en monitores grandes) y la lista de recursos se
+  // puede ocultar para darle todo el espacio a la actividad. La preferencia
+  // se recuerda. Estilos en css/styles.css (clases cp-*).
+  const sideHidden = localStorage.getItem('PX_COURSE_SIDEBAR_HIDDEN') === '1';
+  modal.classList.toggle('cp-side-hidden', sideHidden);
   modal.innerHTML = `
-    <div class="glass-card w-full max-w-6xl h-full md:h-[88vh] overflow-hidden shadow-2xl animate-slideUp flex flex-col md:flex-row">
+    <div class="cp-shell glass-card w-full h-full overflow-hidden shadow-2xl animate-slideUp flex flex-col md:flex-row">
       <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div class="p-4 md:p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div class="min-w-0">
             <h3 class="text-base md:text-lg font-bold text-slate-800 dark:text-white truncate">${window.sanitizeInput(course.title)}</h3>
             <p id="course-player-resource-title" class="text-xs text-slate-400 mt-0.5 truncate"></p>
           </div>
-          <button class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 transition-colors flex items-center justify-center shrink-0 ml-3" onclick="window.closeCoursePlayer()"><i class="fas fa-times"></i></button>
+          <div class="flex items-center gap-2 shrink-0 ml-3">
+            <button id="course-player-toggle-side" type="button" class="h-9 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary transition-colors flex items-center gap-2 text-xs font-bold" onclick="window.toggleCourseSidebar()" title="Mostrar u ocultar la lista de recursos" aria-expanded="${sideHidden ? 'false' : 'true'}"><i class="fas fa-list-ul"></i><span class="hidden sm:inline">Recursos</span></button>
+            <button class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 transition-colors flex items-center justify-center" onclick="window.closeCoursePlayer()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+          </div>
         </div>
         <div id="course-player-viewer" class="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar"></div>
         <div id="course-player-footer" class="p-4 md:p-6 border-t border-slate-100 dark:border-slate-800 shrink-0"></div>
       </div>
-      <div class="w-full md:w-80 shrink-0 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 flex flex-col overflow-hidden max-h-[35vh] md:max-h-none">
+      <div class="cp-side w-full shrink-0 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 flex flex-col overflow-hidden max-h-[35vh] md:max-h-none">
         <div class="p-4 shrink-0">
           <div class="flex justify-between items-center mb-1.5">
             <span class="text-[0.6rem] font-black uppercase text-slate-400">Progreso del curso</span>
@@ -2399,6 +2408,14 @@ window.openCoursePlayer = function openCoursePlayer(courseId) {
   const firstUnlockedIndex = items.findIndex(l => !isLessonReallyDone(window._completionsCache.get(l.id)));
   window.selectCourseResource(firstUnlockedIndex === -1 ? items.length - 1 : firstUnlockedIndex);
 }
+
+window.toggleCourseSidebar = function toggleCourseSidebar() {
+  const modal = document.getElementById('course-player-modal');
+  if (!modal) return;
+  const hidden = modal.classList.toggle('cp-side-hidden');
+  localStorage.setItem('PX_COURSE_SIDEBAR_HIDDEN', hidden ? '1' : '0');
+  document.getElementById('course-player-toggle-side')?.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+};
 
 window.closeCoursePlayer = function closeCoursePlayer() {
   window.teardownScormSession?.();
